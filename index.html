@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✦ NEBULA IMAGE ✦</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        :root {
+            --primary: #9b51e0;
+            --primary-hover: #bb86fc;
+            --primary-dark: #7a3bbb;
+            --bg-glass: rgba(20, 20, 25, 0.6);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --success: #00e676;
+            --danger: #ff4d4d;
+            --gold: #ffcf33;
+            --bkash: #e2136e;
+            --nagad: #f15922;
+            --rocket: #8c1515;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: linear-gradient(-45deg, #0f0014, #220030, #14001c, #0a0a0a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            padding-bottom: 110px; 
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 3D Full Screen Loading Logo Styles */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #0a0010, #1a0025, #0a0a0a);
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .cube-container {
+            width: 80px;
+            height: 80px;
+            perspective: 1200px;
+            margin-bottom: 50px;
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spinCube 3s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .face {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: rgba(187, 134, 252, 0.1);
+            border: 2px solid var(--primary-hover);
+            box-shadow: 0 0 25px rgba(187, 134, 252, 0.6), inset 0 0 25px rgba(187, 134, 252, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 35px;
+            color: white;
+            text-shadow: 0 0 15px var(--primary-hover);
+            backdrop-filter: blur(5px);
+        }
+
+        .front  { transform: translateZ(40px); }
+        .back   { transform: rotateY(180deg) translateZ(40px); }
+        .right  { transform: rotateY(90deg) translateZ(40px); }
+        .left   { transform: rotateY(-90deg) translateZ(40px); }
+        .top    { transform: rotateX(90deg) translateZ(40px); }
+        .bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+        @keyframes spinCube {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            50% { transform: rotateX(180deg) rotateY(180deg) rotateZ(45deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(0deg); }
+        }
+
+        .splash-text {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 5px;
+            background: linear-gradient(135deg, #fff, var(--primary-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+            animation: pulseText 1.5s infinite alternate;
+            text-transform: uppercase;
+        }
+
+        @keyframes pulseText {
+            0% { opacity: 0.8; transform: scale(0.98); filter: drop-shadow(0 0 5px rgba(187,134,252,0.4)); }
+            100% { opacity: 1; transform: scale(1.02); filter: drop-shadow(0 0 15px rgba(187,134,252,0.8)); }
+        }
+
+        .loading-bar {
+            width: 220px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-hover));
+            box-shadow: 0 0 15px var(--primary-hover);
+            border-radius: 10px;
+            animation: loadProgress 5.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        /* Glassmorphism Panel - Mobile Friendly */
+        .glass-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 28px;
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            margin-top: 10px;
+            animation: fadeIn 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--primary-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        /* Modern Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 400px;
+            background: rgba(15, 15, 20, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 40px;
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255,255,255,0.1);
+        }
+
+        .nav-item {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .nav-item.active { 
+            color: var(--primary-hover); 
+            transform: translateY(-3px);
+        }
+        
+        .nav-item svg { 
+            width: 24px; 
+            height: 24px; 
+            margin-bottom: 4px; 
+            stroke: currentColor; 
+            fill: none; 
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active svg {
+            filter: drop-shadow(0 0 8px rgba(187, 134, 252, 0.6));
+        }
+
+        .hidden { display: none !important; }
+
+        /* Pro Upload Drop Zone */
+        .drop-zone {
+            border: 2px dashed rgba(187, 134, 252, 0.4);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+            text-align: center;
+            cursor: pointer;
+            background: linear-gradient(180deg, rgba(187, 134, 252, 0.05) 0%, rgba(0,0,0,0.2) 100%);
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--primary-hover);
+            background: rgba(187, 134, 252, 0.1);
+        }
+
+        .thumb-150 {
+            width: 140px; height: 140px;
+            border-radius: 20px; object-fit: cover;
+            border: 3px solid var(--primary);
+            box-shadow: 0 8px 25px rgba(155, 81, 224, 0.3);
+            margin: 0 auto 20px auto;
+            display: block;
+        }
+
+        /* Modern Pro Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; 
+            border: none;
+            padding: 14px 24px; 
+            border-radius: 30px;
+            font-weight: 600; 
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            cursor: pointer; 
+            width: 100%;
+            transition: all 0.3s ease; 
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(155, 81, 224, 0.4);
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(155, 81, 224, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Responsive Grid */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .free-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            padding: 8px;
+            border: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .free-img-container {
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(155, 81, 224, 0.2);
+        }
+
+        .free-img-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .free-card:hover .free-img-container img { transform: scale(1.05); }
+
+        .status-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            font-size: 0.55rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            z-index: 10;
+            text-transform: uppercase;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .badge-free { background: linear-gradient(45deg, #00c853, #b2ff59); color: #000; }
+        .badge-pro { background: linear-gradient(45deg, #ff9100, #ff5252); color: white; }
+
+        .free-btn {
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 0;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+        .free-btn:hover { background: var(--primary); border-color: var(--primary); }
+
+        /* Wallet & Payment UI */
+        .wallet-container {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(0,0,0,0.2));
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 207, 51, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .wallet-info { display: flex; flex-direction: column; }
+        .wallet-info label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+        .wallet-info span { font-size: 1.4rem; font-weight: 700; color: var(--gold); text-shadow: 0 2px 10px rgba(255, 207, 51, 0.3); }
+
+        .add-money-btn {
+            background: linear-gradient(135deg, #ffe066, #ffb300);
+            color: #000;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(255, 179, 0, 0.4);
+        }
+        .add-money-btn:active { transform: scale(0.95); }
+
+        .payment-option {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 12px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .payment-option:hover { background: rgba(255,255,255,0.08); transform: translateX(5px); border-color: rgba(255,255,255,0.2); }
+        .pay-icon { width: 45px; height: 45px; border-radius: 12px; margin-right: 15px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .pay-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .bkash-bg { background: var(--bkash); }
+        .nagad-bg { background: var(--nagad); }
+        .rocket-bg { background: var(--rocket); }
+        
+        .amount-input, .payment-input {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(155, 81, 224, 0.5);
+            padding: 14px;
+            border-radius: 14px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .amount-input { text-align: center; font-size: 1.2rem; font-weight: 600; }
+        .amount-input:focus, .payment-input:focus { border-color: var(--primary-hover); box-shadow: 0 0 10px rgba(187, 134, 252, 0.2); }
+
+        .payment-details-box {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-glass);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .number-display {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin: 10px 0 20px 0;
+            display: block;
+            text-shadow: 0 2px 10px rgba(255,207,51,0.2);
+        }
+
+        /* Pro Card UI */
+        .pro-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 207, 51, 0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .pro-card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 8px 20px rgba(255, 207, 51, 0.3); }
+
+        .pro-card img { width: 100%; height: 100%; object-fit: cover; }
+
+        .pro-price {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.85);
+            color: var(--gold);
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            z-index: 10;
+        }
+
+        /* Settings Page UI */
+        .settings-profile {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+        
+        .profile-avatar {
+            width: 80px; height: 80px; 
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover)); 
+            border-radius: 50%; 
+            margin: 0 auto; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 2.2rem; 
+            border: 3px solid rgba(187, 134, 252, 0.4); 
+            box-shadow: 0 5px 20px rgba(155, 81, 224, 0.4);
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-glass);
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .setting-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateX(5px);
+            border-color: rgba(187, 134, 252, 0.4);
+        }
+        
+        .setting-icon {
+            width: 42px; height: 42px;
+            background: rgba(187, 134, 252, 0.1);
+            color: var(--primary-hover);
+            border: 1px solid rgba(187, 134, 252, 0.3);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 15px;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.05);
+        }
+        
+        .setting-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .setting-text { flex: 1; font-weight: 500; font-size: 0.95rem; color: #fff; }
+        .setting-arrow svg { width: 20px; height: 20px; stroke: var(--text-muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* Toast UI */
+        .toast {
+            position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--success), #00b359); 
+            color: #000; padding: 12px 28px;
+            border-radius: 50px; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); 
+            font-size: 0.85rem; z-index: 2000; font-weight: 700;
+            box-shadow: 0 5px 15px rgba(0, 230, 118, 0.4);
+        }
+        .toast.show { bottom: 100px; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Update Overlay */
+        #updateOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 8, 0.95); backdrop-filter: blur(15px); z-index: 9999; justify-content: center; align-items: center; padding: 20px; }
+        .update-modal { background: #121215; padding: 35px 25px; border-radius: 24px; width: 100%; max-width: 380px; text-align: center; border: 1px solid rgba(255, 0, 92, 0.4); box-shadow: 0 15px 40px rgba(255, 0, 92, 0.2); animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .update-modal h2 { color: #FF005C; margin-bottom: 12px; font-size: 1.6rem; font-weight: 700; text-shadow: 0 0 15px rgba(255, 0, 92, 0.4); }
+        .version-badge { display: inline-block; background: rgba(0, 243, 255, 0.1); color: #00f3ff; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 20px; border: 1px solid #00f3ff; }
+        .details-box { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 12px; font-size: 0.85rem; color: #d0d0d0; margin-bottom: 25px; text-align: left; max-height: 150px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.05); }
+        .modal-btns { display: flex; gap: 15px; }
+        .modal-btns button { flex: 1; padding: 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.9rem; text-transform: uppercase; }
+        #btnUpdate { background: linear-gradient(135deg, #FF005C, #cc004a); color: #fff; box-shadow: 0 5px 15px rgba(255, 0, 92, 0.4); }
+        #btnUpdate:hover { box-shadow: 0 8px 25px rgba(255, 0, 92, 0.6); transform: translateY(-2px); }
+        #btnCancelUpdate { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #aaa; }
+        #btnCancelUpdate:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        
+        #lockScreen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0a0c; z-index: 10000; justify-content: center; align-items: center; flex-direction: column; text-align: center; color: #FF005C; padding: 20px; }
+        #lockScreen h1 { font-size: 2.2rem; margin-bottom: 15px; text-shadow: 0 0 20px rgba(255, 0, 92, 0.6); font-weight: 700; }
+        
+        /* Box UI specific classes for Page 0.2 */
+        .box-ui-container { background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); transition: all 0.3s ease; }
+        .box-ui-container:hover { border-color: rgba(187, 134, 252, 0.4); }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="cube-container">
+            <div class="cube">
+                <div class="face front">✦</div>
+                <div class="face back">✦</div>
+                <div class="face right">✦</div>
+                <div class="face left">✦</div>
+                <div class="face top"></div>
+                <div class="face bottom"></div>
+            </div>
+        </div>
+        <h2 class="splash-text">NEBULA</h2>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+        <p style="margin-top: 15px; font-size: 0.8rem; color: var(--text-muted); font-weight: 500; letter-spacing: 1px;">INITIALIZING APP...</p>
+    </div>
+
+    <div id="updateOverlay">
+        <div class="update-modal">
+            <h2 id="uiAppName">App Update</h2>
+            <div class="version-badge" id="uiVersion">New Version available</div>
+            <div class="details-box" id="uiDetails">Loading update details...</div>
+            <div class="modal-btns">
+                <button id="btnCancelUpdate">Cancel</button>
+                <button id="btnUpdate">UPDATE NOW</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="lockScreen">
+        <h1>⚠️ App Locked</h1>
+        <p style="color: #ccc; font-size: 0.9rem;">Please update the app to continue using it.</p>
+    </div>
+
+    <div id="page-home" class="glass-panel">
+        <div class="header"><h1>✦ Image Upload ✦</h1></div>
+        <div id="upload-stage">
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+            <div id="pre-upload-box" class="hidden" style="text-align: center; margin-top: 20px;">
+                <img id="local-preview" class="thumb-150">
+                <button class="btn" id="start-upload-btn">Upload Now</button>
+                <p style="font-size: 0.85rem; font-weight: 500; margin-top: 15px; color: var(--danger); cursor: pointer;" onclick="resetUpload()">Cancel</p>
+            </div>
+            <div id="drop-zone" class="drop-zone" onclick="document.getElementById('file-input').click()">
+                <svg viewBox="0 0 24 24" style="width: 55px; height: 55px; stroke: var(--primary); fill: none; margin-bottom: 10px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                </svg>
+                <p style="font-weight: 600; font-size: 1.1rem; color: #fff;">Tap to Upload</p>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">PNG, JPG, WEBP, GIF</p>
+            </div>
+        </div>
+        <div id="loading-stage" class="hidden" style="text-align: center; padding: 60px 0;">
+            <svg style="width: 50px; height: 50px; animation: spin 1s linear infinite; stroke: var(--primary-hover); fill: none; margin-bottom: 15px;" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke-width="2" stroke-dasharray="31.4 31.4" stroke-linecap="round"></circle>
+            </svg>
+            <style>@keyframes spin { 100% { transform: rotate(360deg); } }</style>
+            <p style="color: var(--primary-hover); font-weight: 600; font-size: 1.1rem;">Uploading Magic...</p>
+        </div>
+        <div id="result-stage" class="hidden">
+            <img id="uploaded-img" class="thumb-150" style="width: 100%; height: auto; max-height: 220px; border-radius: 16px;">
+            <input type="text" id="res-url" readonly style="width:100%; background:rgba(0,0,0,0.4); border:1px solid rgba(155, 81, 224, 0.4); padding:14px; color:white; border-radius:12px; margin-top:15px; font-size: 0.85rem; outline: none;">
+            <button class="btn" onclick="copyValue('res-url')">Copy URL</button>
+            <button class="btn" style="background:transparent; border:1px solid var(--primary); color: var(--primary-hover); box-shadow: none;" onclick="resetUpload()">Upload Another</button>
+        </div>
+    </div>
+
+    <div id="page-image-boy" class="glass-panel hidden">
+        <div class="header"><h1>✦ Free Image ✦</h1></div>
+        <div id="firebase-loading" style="text-align: center; padding: 50px 0; color: var(--text-muted); font-size: 0.9rem;"><p>Loading magical drops...</p></div>
+        <div id="firebase-gallery" class="image-grid hidden"></div>
+    </div>
+
+    <div id="page-image-pro" class="glass-panel hidden">
+        <div class="header" style="margin-bottom: 20px;">
+            <h1>✦ Pro Image ✦</h1>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 5px; background: rgba(0,0,0,0.2); display: inline-block; padding: 4px 12px; border-radius: 20px;">
+                User ID: <span id="display-user-id" style="color: var(--primary-hover); font-weight: 700;"></span>
+            </p>
+        </div>
+        <div class="wallet-container">
+            <div class="wallet-info">
+                <label>Your Balance</label>
+                <span id="user-balance">৳ 0.00</span>
+            </div>
+            <button class="add-money-btn" onclick="showPage('recharge')">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                Recharge
+            </button>
+        </div>
+        <div id="pro-loading" style="text-align: center; padding: 50px 0; color: var(--text-muted); font-size: 0.9rem;"><p>Loading Premium drops...</p></div>
+        <div id="pro-gallery" class="image-grid hidden"></div>
+    </div>
+
+    <div id="page-recharge" class="glass-panel hidden">
+        <div class="header" style="margin-bottom: 25px;"><h1>Add Money</h1></div>
+        <input type="number" id="recharge-amount" class="amount-input" placeholder="Amount (৳)">
+        <div class="payment-option" onclick="goToPaymentPage('bkash')">
+            <div class="pay-icon bkash-bg"><img src="https://i.ibb.co/Q3TV9DjF/Screenshot-20260327-210401-Google-Play-Store.jpg"></div>
+            <div style="flex:1"><p style="font-weight: 600; font-size: 1rem;">bKash</p></div>
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="var(--text-muted)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <div class="payment-option" onclick="goToPaymentPage('nagad')">
+            <div class="pay-icon nagad-bg"><img src="https://i.ibb.co/zWk5NyzP/Screenshot-20260327-210513-Google-Play-Store.jpg"></div>
+            <div style="flex:1"><p style="font-weight: 600; font-size: 1rem;">Nagad</p></div>
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="var(--text-muted)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <div class="payment-option" onclick="goToPaymentPage('rocket')">
+            <div class="pay-icon rocket-bg"><img src="https://i.ibb.co/jv6sgr05/Screenshot-20260328-071143-Google-Play-Store.jpg"></div>
+            <div style="flex:1"><p style="font-weight: 600; font-size: 1rem;">Rocket</p></div>
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="var(--text-muted)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <button class="btn" style="background:transparent; border:1px solid rgba(255,255,255,0.2); margin-top: 25px; box-shadow: none;" onclick="showPage('image-pro')">Go Back</button>
+    </div>
+
+    <div id="page-pay-bkash" class="glass-panel hidden">
+        <div class="header"><h1>Payment Details</h1></div>
+        <div class="payment-details-box">
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Send money to this number</p>
+            <span class="number-display" id="bkash-num">Fetching...</span>
+            <input type="text" id="bkash-trx" class="payment-input" placeholder="Enter TrxID">
+            <input type="number" id="bkash-amount-final" class="payment-input" readonly style="color: var(--gold); font-weight: bold; background: rgba(255, 207, 51, 0.1);">
+            <p style="font-size: 0.8rem; color: var(--text-muted); text-align: left; margin: 10px 0 5px 5px;">Upload Screenshot</p>
+            <input type="file" id="bkash-ss" class="payment-input" accept="image/*" style="padding: 10px;">
+            <button class="btn" style="margin-top: 20px;" onclick="submitPaymentRequest('bKash')">Submit Request</button>
+        </div>
+        <button class="btn" style="background:transparent; border: 1px solid rgba(255,255,255,0.2); margin-top:15px; box-shadow: none;" onclick="showPage('recharge')">Cancel</button>
+    </div>
+
+    <div id="page-setting" class="glass-panel hidden">
+        <div class="header" style="margin-bottom: 20px;">
+            <h1>✦ Settings ✦</h1>
+        </div>
+        
+        <div class="settings-profile">
+            <div class="profile-avatar">👤</div>
+            <h3 style="margin-top: 15px; font-weight: 600; letter-spacing: 1px;">Nebula User</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 5px;">ID: <span id="settings-user-id" style="color: var(--primary-hover); font-weight: 700;"></span></p>
+        </div>
+        
+        <div class="setting-menu">
+            <div class="setting-item" onclick="showPage('page-0-2')">
+                <div class="setting-icon" style="background: rgba(255, 207, 51, 0.15); color: var(--gold); border-color: rgba(255, 207, 51, 0.4);">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+                    </svg>
+                </div>
+                <div class="setting-text">✦Imgbb•API✦</div>
+                <div class="setting-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+            </div>
+
+            <div class="setting-item" onclick="showToast('Opening Colour Page...')">
+                <div class="setting-icon" style="background: rgba(187, 134, 252, 0.15); color: #bb86fc; border-color: rgba(187, 134, 252, 0.4);">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 22a10 10 0 1 1 10-10c0 2-2 4-4 4h-2a2 2 0 0 0-2 2v1a2 2 0 0 1-2 2z"></path>
+                        <circle cx="7.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                        <circle cx="10.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                        <circle cx="14.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div class="setting-text">Colour Page</div>
+                <div class="setting-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+            </div>
+            
+            <div class="setting-item" onclick="openWebsiteFromFirebase()">
+                <div class="setting-icon" style="background: rgba(0, 230, 118, 0.15); color: #00e676; border-color: rgba(0, 230, 118, 0.4);">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </div>
+                <div class="setting-text">Website Open</div>
+                <div class="setting-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-page-0-2" class="glass-panel hidden">
+        <div class="header" style="margin-bottom: 25px;">
+            <h1>✦API ADD✦</h1>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 5px;">Configure ImgBB System</p>
+        </div>
+        
+        <div class="box-ui-container">
+            <label style="color: var(--primary-hover); font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                Update API Key
+            </label>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <input type="text" id="custom-api-key" class="payment-input" placeholder="Paste your API key here..." style="margin-bottom: 5px; width: 100%;">
+                <button class="btn" style="margin-top: 5px;" onclick="saveApiKey()">Save API Key</button>
+            </div>
+        </div>
+
+        <div class="box-ui-container" style="text-align: center;">
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; font-weight: 500;">Need a new API Key?</p>
+            <button class="btn" style="background: linear-gradient(135deg, rgba(0, 230, 118, 0.2), rgba(0, 179, 89, 0.2)); border: 1px solid #00e676; color: #00e676; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: none;" onclick="window.open('https://api.imgbb.com/', '_blank')">
+                <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"></path></svg>
+                <span style="font-weight: 600;">Open API Website</span>
+            </button>
+        </div>
+
+        <button class="btn" style="background:transparent; border:1px solid rgba(255,255,255,0.2); margin-top: 20px; box-shadow: none;" onclick="showPage('setting')">Go Back</button>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="showPage('home')" id="nav-home">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="showPage('image-boy')" id="nav-image-boy">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            <span>Free</span>
+        </div>
+        <div class="nav-item" onclick="showPage('image-pro')" id="nav-image-pro">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>Pro</span>
+        </div>
+        <div class="nav-item" onclick="showPage('setting')" id="nav-setting">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>Setting</span>
+        </div>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                splash.style.visibility = 'hidden';
+                setTimeout(() => splash.remove(), 600);
+            }, 5500); 
+        });
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDm4i7Bo2CanPaDkc_TzzMqxf1a9_WDSeg",
+            authDomain: "free-321de.firebaseapp.com",
+            databaseURL: "https://free-321de-default-rtdb.firebaseio.com",
+            projectId: "free-321de",
+            storageBucket: "free-321de.firebasestorage.app",
+            messagingSenderId: "329762927746",
+            appId: "1:329762927746:web:09d8dc10275978adb7f09b"
+        };
+        
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const rtdb = firebase.database();
+
+        // Modified from 'const' to 'let' and added LocalStorage support
+        let imgbbKey = localStorage.getItem('custom_imgbb_key') || '93c0c8b517387bda39c1b75187e263bc';
+        
+        let currentUserId = localStorage.getItem('nebula_user_id');
+        let currentBalance = 0;
+
+        if (!currentUserId) {
+            currentUserId = 'NEBULA-' + Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem('nebula_user_id', currentUserId);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById('display-user-id').innerText = currentUserId;
+            document.getElementById('settings-user-id').innerText = currentUserId;
+            document.getElementById('custom-api-key').value = localStorage.getItem('custom_imgbb_key') || ''; // Load saved API key in input
+            listenToUserBalance();
+            fetchPaymentNumbers();
+            checkAppUpdate();
+        });
+
+        // Save API Key Function
+        function saveApiKey() {
+            const newKey = document.getElementById('custom-api-key').value.trim();
+            if(newKey === '') {
+                showToast("Please enter an API Key!");
+                return;
+            }
+            localStorage.setItem('custom_imgbb_key', newKey);
+            imgbbKey = newKey; // Apply to the working variable
+            showToast("API Key Saved Successfully!");
+        }
+
+        function copyTextDirect(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast("Copied!");
+                }).catch(err => {
+                    console.error('Copy failed', err);
+                });
+            } else {
+                let textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("Copied!");
+                } catch (err) {
+                    showToast("Copy failed!");
+                }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function copyValue(id) {
+            const el = document.getElementById(id);
+            const textToCopy = el.value;
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showToast("Link copied!");
+                });
+            } else {
+                el.select();
+                el.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                showToast("Link copied!");
+            }
+        }
+
+        const currentAppVersion = "1.0"; 
+
+        function isNewVersionAvailable(current, latest) {
+            if (!latest) return false;
+            const cParts = current.split('.').map(Number);
+            const lParts = latest.split('.').map(Number);
+            for (let i = 0; i < Math.max(cParts.length, lParts.length); i++) {
+                const cVal = cParts[i] || 0;
+                const lVal = lParts[i] || 0;
+                if (lVal > cVal) return true;
+                if (cVal > lVal) return false;
+            }
+            return false;
+        }
+
+        function checkAppUpdate() {
+            db.collection("appSettings").doc("updateConfig").get().then((doc) => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    const latestVersion = data.latest_version;
+                    const isActive = data.active;
+                    if (isActive && isNewVersionAvailable(currentAppVersion, latestVersion)) {
+                        document.getElementById('updateOverlay').style.display = 'flex';
+                        document.getElementById('uiAppName').innerText = data.app_name || "App Update";
+                        document.getElementById('uiVersion').innerText = `Version ${latestVersion}`;
+                        document.getElementById('uiDetails').innerText = data.details || "Bug fixes and improvements.";
+                        document.getElementById('btnUpdate').onclick = () => window.open(data.download_link, '_blank');
+                        document.getElementById('btnCancelUpdate').onclick = () => {
+                            document.getElementById('updateOverlay').style.display = 'none';
+                            document.getElementById('lockScreen').style.display = 'flex';
+                        };
+                    }
+                }
+            });
+        }
+
+        function listenToUserBalance() {
+            rtdb.ref("users/" + currentUserId).on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    currentBalance = parseFloat(snapshot.val().balance || 0);
+                    document.getElementById('user-balance').innerText = `৳ ${currentBalance.toFixed(2)}`;
+                } else {
+                    rtdb.ref("users/" + currentUserId).set({ balance: 15.00 });
+                }
+            });
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.glass-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.remove('hidden');
+            document.getElementById(`nav-${page}`)?.classList.add('active');
+            if(page === 'image-boy') fetchAdminImages();
+            if(page === 'image-pro') fetchProImages();
+        }
+
+        async function fetchProImages() {
+            const container = document.getElementById('pro-gallery');
+            document.getElementById('pro-loading').classList.remove('hidden');
+            container.classList.add('hidden');
+            try {
+                const historySnap = await db.collection("users").doc(currentUserId).collection("history").where("type", "==", "PRO").get();
+                const activePurchases = new Map();
+                const now = Date.now();
+                const fiveDaysMs = 5 * 24 * 60 * 60 * 1000;
+                historySnap.forEach(doc => {
+                    const data = doc.data();
+                    let purchaseTime = data.timestamp?.toMillis() || now;
+                    if (now - purchaseTime <= fiveDaysMs) activePurchases.set(data.imageUrl, purchaseTime);
+                });
+                const snap = await db.collection("pro_images").orderBy("timestamp", "desc").get();
+                document.getElementById('pro-loading').classList.add('hidden');
+                container.classList.remove('hidden');
+                container.innerHTML = '';
+                snap.forEach((doc) => {
+                    const data = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'pro-card';
+                    if (activePurchases.has(data.imageUrl)) {
+                        const timeRemaining = fiveDaysMs - (now - activePurchases.get(data.imageUrl));
+                        const d = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+                        const h = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        card.innerHTML = `
+                            <span class="status-badge badge-pro" style="background: linear-gradient(45deg, #00c853, #b2ff59); color: #000;">UNLOCKED</span>
+                            <img src="${data.imageUrl}">
+                            <div style="position: absolute; bottom: 42px; right: 8px; background: rgba(0,0,0,0.8); color: #fff; font-size: 10px; padding: 4px 8px; border-radius: 6px;">⏱ ${d}d ${h}h</div>
+                            <button class="pro-price" style="background: #000; color: #fff; border: none; cursor: pointer; border-radius: 8px; padding: 6px 14px;" onclick="copyTextDirect('${data.imageUrl}')">📋 Copy</button>
+                        `;
+                    } else {
+                        card.onclick = () => buyProImage(doc.id, data.price, data.imageUrl);
+                        card.innerHTML = `<span class="status-badge badge-pro">PRO</span><img src="${data.imageUrl}" style="filter: brightness(0.6);"><div class="pro-price">🔒 ৳ ${data.price}</div>`;
+                    }
+                    container.appendChild(card);
+                });
+            } catch (error) { console.error(error); }
+        }
+
+        function buyProImage(imgId, price, url) {
+            if (currentBalance < price) { showToast("Insufficient balance!"); return; }
+            if (!confirm(`This image will cost ৳${price}. Proceed?`)) return;
+            rtdb.ref("users/" + currentUserId).update({ balance: currentBalance - price })
+            .then(() => db.collection("users").doc(currentUserId).collection("history").add({
+                imageUrl: url, price: price, type: "PRO", timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }))
+            .then(() => { showToast("Purchase successful!"); fetchProImages(); });
+        }
+
+        function fetchAdminImages() {
+            const gallery = document.getElementById('firebase-gallery');
+            db.collection("admin_images").orderBy("timestamp", "desc").get().then((snap) => {
+                document.getElementById('firebase-loading').classList.add('hidden');
+                gallery.classList.remove('hidden');
+                gallery.innerHTML = '';
+                snap.forEach((doc) => {
+                    const url = doc.data().imageUrl;
+                    const card = document.createElement('div');
+                    card.className = 'free-card';
+                    card.innerHTML = `<span class="status-badge badge-free">FREE</span><div class="free-img-container"><img src="${url}"></div><button class="free-btn" onclick="copyTextDirect('${url}')">Copy Link</button>`;
+                    gallery.appendChild(card);
+                });
+            });
+        }
+
+        function fetchPaymentNumbers() {
+            db.collection("settings").doc("payment_info").get().then((doc) => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    document.getElementById('bkash-num').innerText = data.method1 || "01XXXXXXXXX";
+                }
+            });
+        }
+
+        function goToPaymentPage(method) {
+            const amount = document.getElementById('recharge-amount').value;
+            if(!amount || amount <= 0) { showToast("Please enter the amount!"); return; }
+            document.getElementById(`${method}-amount-final`).value = amount;
+            showPage(`pay-${method}`);
+        }
+
+        function submitPaymentRequest(method) {
+            const trx = document.getElementById(`${method.toLowerCase()}-trx`).value;
+            const amount = document.getElementById(`${method.toLowerCase()}-amount-final`).value;
+            const ss = document.getElementById(`${method.toLowerCase()}-ss`).files[0];
+            if(!trx || !ss) { showToast("Please fill in all information!"); return; }
+            showToast("Uploading magic...");
+            const formData = new FormData();
+            formData.append('image', ss);
+            fetch(`https://api.imgbb.com/1/upload?key=${imgbbKey}`, { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    db.collection("balance_requests").add({
+                        userId: currentUserId, method: method, amount: amount, trxId: trx, screenshotUrl: data.data.url, status: "Pending", timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    }).then(() => { showToast("Request sent successfully!"); showPage('image-pro'); });
+                }
+            });
+        }
+
+        document.getElementById('file-input').onchange = function(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('local-preview').src = ev.target.result;
+                document.getElementById('drop-zone').classList.add('hidden');
+                document.getElementById('pre-upload-box').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        document.getElementById('start-upload-btn').onclick = function() {
+            const file = document.getElementById('file-input').files[0];
+            if (!file) { showToast("Please select an image!"); return; }
+            
+            document.getElementById('pre-upload-box').classList.add('hidden');
+            document.getElementById('loading-stage').classList.remove('hidden');
+            
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            fetch(`https://api.imgbb.com/1/upload?key=${imgbbKey}`, { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('loading-stage').classList.add('hidden');
+                
+                if (data.success && data.data && data.data.url) {
+                    document.getElementById('result-stage').classList.remove('hidden');
+                    document.getElementById('uploaded-img').src = data.data.url;
+                    document.getElementById('res-url').value = data.data.url;
+                    
+                    db.collection("users").doc(currentUserId).collection("history").add({
+                        imageUrl: data.data.url, type: "UPLOAD", timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } else {
+                    showToast("Upload failed! Please check your API Key.");
+                    resetUpload();
+                }
+            })
+            .catch(err => {
+                document.getElementById('loading-stage').classList.add('hidden');
+                showToast("Network error! Please try again.");
+                resetUpload();
+            });
+        };
+
+        function resetUpload() {
+            document.getElementById('drop-zone').classList.remove('hidden');
+            document.getElementById('pre-upload-box').classList.add('hidden');
+            document.getElementById('result-stage').classList.add('hidden');
+            document.getElementById('file-input').value = '';
+        }
+
+        function showToast(m) {
+            const t = document.getElementById('toast');
+            t.innerText = m; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function openWebsiteFromFirebase() {
+            window.open('', '_blank');
+        }
+    </script>
+</body>
+      </html>
